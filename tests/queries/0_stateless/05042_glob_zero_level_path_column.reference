@@ -1,0 +1,4 @@
+_path via **/ zero-level match agrees with _path via a plain glob:
+1
+filtering by the plain path must match the row read through **/:
+1

@@ -189,10 +189,11 @@ void listFilesWithRegexpMatchingImpl(
     /// guard the query would return duplicate rows and double-count `total_bytes_to_read`.
     auto add_matched_path = [&](const std::string & path, size_t bytes)
     {
-        if (matched_paths.emplace(fs::path(path).lexically_normal().string()).second)
+        auto normalized_path = fs::path(path).lexically_normal().string();
+        if (matched_paths.emplace(normalized_path).second)
         {
             total_bytes_to_read += bytes;
-            result.push_back(path);
+            result.push_back(std::move(normalized_path));
         }
     };
 

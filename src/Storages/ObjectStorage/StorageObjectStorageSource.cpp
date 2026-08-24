@@ -296,9 +296,19 @@ std::string StorageObjectStorageSource::getUniqueStoragePathIdentifier(
     if (path.starts_with("/"))
         path = path.substr(1);
 
-    std::string result = include_connection_info
-        ? fs::path(configuration.getDataSourceDescription()) / path
-        : fs::path(configuration.getNamespace()) / path;
+    std::string result;
+    if (include_connection_info)
+    {
+        result = fs::path(configuration.getDataSourceDescription()) / path;
+    }
+    else
+    {
+        /// An empty namespace means the storage has no bucket/container concept (e.g. local
+        /// filesystem or HDFS paths), so the path itself is absolute and must keep its leading
+        /// slash to remain a valid path and to match the value produced by other storages.
+        auto namespace_ = configuration.getNamespace();
+        result = namespace_.empty() ? fs::path("/" + path) : fs::path(namespace_) / path;
+    }
 
     /// For web URL shards the same relative path can be produced by different expanded URL options
     /// (e.g. `http://{host1,host2}/data/**`). Including `read_source_index` keeps schema/count cache
